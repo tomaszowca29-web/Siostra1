@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="UTF-8">
+<title>Pytanie</title>
+
+<style>
+    body {
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        align-items: center;
+        height: 100vh;
+        font-family: Arial, sans-serif;
+        background: #fff0f5;
+        overflow: hidden;
+        margin: 0;
+        text-align: center;
+    }
+
+    h1 {
+        margin-bottom: 40px;
+    }
+
+    .buttons {
+        position: relative;
+        width: 100%;
+        height: 250px;
+    }
+
+    button {
+        position: absolute;
+        padding: 12px 22px;
+        font-size: 18px;
+        border: none;
+        border-radius: 10px;
+        cursor: pointer;
+        transition: top 0.2s ease, left 0.2s ease;
+    }
+
+    #yes {
+        background-color: #4CAF50;
+        color: white;
+        left: calc(50% - 140px);
+        top: 100px;
+    }
+
+    #no {
+        background-color: #f44336;
+        color: white;
+        left: calc(50% + 40px);
+        top: 100px;
+    }
+
+    #message {
+        margin-top: 20px;
+        font-size: 28px;
+        color: #d1006f;
+        display: none;
+    }
+
+    #gif {
+        display: none;
+        margin-top: 20px;
+        max-width: 300px;
+        border-radius: 12px;
+    }
+
+    canvas {
+        position: fixed;
+        top: 0;
+        left: 0;
+        pointer-events: none;
+    }
+</style>
+</head>
+
+<body>
+
+<h1>Czy zostaniesz moją świadkową?</h1>
+
+<div class="buttons">
+    <button id="yes">Tak</button>
+    <button id="no">Nie</button>
+</div>
+
+<div id="message">Dziękuję &lt;3</div>
+<img id="gif">
+
+<!-- konfetti canvas -->
+<canvas id="confetti"></canvas>
+
+<!-- audio -->
+<audio id="sound" src="https://cdn.pixabay.com/audio/2022/03/15/audio_115b9b5f2b.mp3"></audio>
+
+<script>
+const noBtn = document.getElementById("no");
+const yesBtn = document.getElementById("yes");
+const box = document.querySelector(".buttons");
+const message = document.getElementById("message");
+const gif = document.getElementById("gif");
+const sound = document.getElementById("sound");
+
+function moveButton() {
+    const boxRect = box.getBoundingClientRect();
+    const yesRect = yesBtn.getBoundingClientRect();
+
+    const margin = 130;
+
+    let x, y;
+
+    for (let i = 0; i < 60; i++) {
+        x = Math.random() * (boxRect.width - 100);
+        y = Math.random() * (boxRect.height - 60);
+
+        const noLeft = boxRect.left + x;
+        const noTop = boxRect.top + y;
+
+        const safe =
+            Math.abs(noLeft - yesRect.left) > margin ||
+            Math.abs(noTop - yesRect.top) > margin;
+
+        if (safe) break;
+    }
+
+    noBtn.style.left = x + "px";
+    noBtn.style.top = y + "px";
+}
+
+noBtn.addEventListener("mouseenter", moveButton);
+noBtn.addEventListener("mousedown", moveButton);
+noBtn.addEventListener("touchstart", moveButton);
+
+// KONFETTI
+function startConfetti() {
+    const canvas = document.getElementById("confetti");
+    const ctx = canvas.getContext("2d");
+
+    canvas.width = window.innerWidth;
+    canvas.height = window.innerHeight;
+
+    const pieces = [];
+
+    for (let i = 0; i < 150; i++) {
+        pieces.push({
+            x: Math.random() * canvas.width,
+            y: Math.random() * canvas.height - canvas.height,
+            r: Math.random() * 6 + 4,
+            d: Math.random() * 150,
+            color: `hsl(${Math.random() * 360}, 100%, 60%)`
+        });
+    }
+
+    function draw() {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+        pieces.forEach(p => {
+            ctx.fillStyle = p.color;
+            ctx.beginPath();
+            ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+            ctx.fill();
+        });
+
+        update();
+    }
+
+    function update() {
+        pieces.forEach(p => {
+            p.y += Math.cos(p.d) + 2;
+            if (p.y > canvas.height) {
+                p.y = -10;
+                p.x = Math.random() * canvas.width;
+            }
+        });
+    }
+
+    setInterval(draw, 20);
+}
+
+// klik TAK
+yesBtn.addEventListener("click", () => {
+    document.querySelector(".buttons").style.display = "none";
+    document.querySelector("h1").style.display = "none";
+
+    message.style.display = "block";
+
+    gif.style.display = "block";
+    gif.src = "https://media.giphy.com/media/KpE6VQtCsJcsM/giphy.gif";
+    
+    // dźwięk
+    sound.volume = 0.5;
+    sound.play().catch(() => {
+        console.log("Autoplay blocked");
+    });
+
+    // konfetti
+    startConfetti();
+});
+</script>
+
+</body>
+</html>
